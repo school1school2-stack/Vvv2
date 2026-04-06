@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار النحو الشامل (نموذج 2) | أ. عبدالعزيز الفيفي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root { --primary: #1e3a8a; --accent: #3b82f6; --success: #10b981; --error: #ef4444; --hint: #f59e0b; --bg: #f8fafc; }
+        body { font-family: 'Cairo', sans-serif; background: var(--bg); margin: 0; color: #1e293b; line-height: 1.6; }
+        .header { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: white; padding: 40px 20px; text-align: center; clip-path: polygon(0 0, 100% 0, 100% 90%, 0% 100%); }
+        .container { max-width: 900px; margin: -30px auto 50px; padding: 0 20px; }
+        #timer-bar { position: sticky; top: 10px; z-index: 100; background: white; border: 2px solid var(--primary); padding: 8px 25px; border-radius: 50px; width: fit-content; margin: 0 auto 20px; font-weight: 900; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .progress-box { background: #e2e8f0; height: 10px; border-radius: 10px; margin-bottom: 20px; overflow: hidden; }
+        #progress-fill { height: 100%; background: var(--success); width: 0%; transition: 0.5s; }
+        .card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); display: none; border: 1px solid #e2e8f0; }
+        .card.active { display: block; animation: slideIn 0.4s ease; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .q-box { background: #f1f5f9; padding: 20px; border-radius: 15px; margin-bottom: 20px; border-right: 6px solid var(--accent); position: relative; }
+        .hint-btn { position: absolute; left: 15px; top: 15px; background: var(--hint); color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-weight: bold; font-size: 14px; }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .opt-label { background: white; padding: 12px; border: 2px solid #e2e8f0; border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: 0.2s; font-size: 14px; }
+        .opt-label:hover { border-color: var(--accent); }
+        input[type="text"] { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 10px; font-family: 'Cairo'; margin-top: 10px; box-sizing: border-box; }
+        .nav-controls { display: flex; justify-content: space-between; gap: 15px; margin-top: 30px; }
+        .btn { padding: 12px 35px; border-radius: 12px; border: none; font-family: 'Cairo'; font-weight: 700; cursor: pointer; transition: 0.3s; }
+        .btn-next { background: var(--primary); color: white; flex: 2; }
+        .btn-finish { background: var(--success); color: white; width: 100%; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; font-size: 14px; }
+        th, td { padding: 12px; border: 1px solid #e2e8f0; text-align: right; }
+        th { background: #f8fafc; color: var(--primary); }
+        .status-badge { padding: 4px 8px; border-radius: 6px; font-weight: bold; font-size: 12px; }
+        .correct { background: #dcfce7; color: #166534; }
+        .wrong { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<script>
+    if (localStorage.getItem('alfaifi_quiz_lock')) {
+        window.stop(); 
+        document.documentElement.innerHTML = `
+        <body style="background:#f8fafc; display:flex; align-items:center; justify-content:center; height:100vh; font-family:'Cairo'; text-align:center;">
+            <div style="background:white; padding:40px; border-radius:20px; box-shadow:0 10px 30px rgba(0,0,0,0.1); border:2px solid #ef4444;">
+                <h1 style="color:#ef4444;">🛑 وصول مرفوض</h1>
+                <p style="font-size:18px; color:#1e293b;">عذراً، لقد قمت بإنهاء هذا الاختبار مسبقاً.</p>
+                <p style="color:#64748b;">لا يسمح النظام بإعادة الاختبار من نفس الجهاز لضمان مصداقية النتائج.</p>
+                <p style="font-weight:bold; margin-top:20px;">أ. عبدالعزيز الفيفي</p>
+            </div>
+        </body>`;
+    }
+</script>
+<body>
+
+<div class="header">
+    <h1>اختبار كفايات الفعل المضارع الشامل</h1>
+    <p>إعداد الأستاذ: عبدالعزيز الفيفي - النموذج (2)</p>
+</div>
+
+<div class="container">
+    <div id="timer-bar">⏱️ <span id="clock">45:00</span></div>
+    <div class="progress-box"><div id="progress-fill"></div></div>
+
+    <form id="quizForm">
+        <div class="card active" id="step0">
+            <h3 style="text-align:center">بيانات الطالب (النموذج 2)</h3>
+            <div style="display:grid; gap:15px;">
+                <input type="text" id="stdName" placeholder="الاسم الكامل" required>
+                <input type="text" id="stdClass" placeholder="الصف والفصل" required>
+                <button type="button" class="btn btn-next" style="width:100%; margin-top:10px" onclick="startExam()">ابدأ الاختبار الآن</button>
+            </div>
+        </div>
+        <div id="quizContent"></div>
+    </form>
+
+    <div id="resultCard" class="card">
+        <h2 style="text-align:center">التقرير النهائي للأداء (النموذج 2)</h2>
+        <div id="scoreBox" style="text-align:center; font-size:45px; font-weight:900; color:var(--primary); margin:20px 0;"></div>
+        <div id="studentInfo" style="text-align:center; margin-bottom:20px; color:#64748b; font-weight:bold;"></div>
+        <div style="overflow-x:auto">
+            <table id="summaryTable">
+                <thead>
+                    <tr>
+                        <th>س</th>
+                        <th>السؤال</th>
+                        <th>إجابتك</th>
+                        <th>الصحيحة</th>
+                        <th>الحالة</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <div style="background:#fff3cd; padding:15px; border-radius:10px; margin-top:20px; text-align:center; color:#856404; font-weight:bold; border:1px solid #ffeeba;">
+            ⚠️ تم حفظ نتيجتك وتسجيل جهازك، لن تتمكن من دخول الاختبار مرة أخرى.
+        </div>
+    </div>
+</div>
+
+<script>
+// بيانات النموذج 2 بأسئلة معاد ترتيبها وتغيير بعض الأمثلة
+const examData = [
+    // قسم 1: صح وخطأ (كان الأخير في نموذج 1)
+    { q: "علامة جزم الأفعال الخمسة هي السكون.", type: 'radio', opts: ["صح", "خطأ"], ans: "خطأ", hint: "علامتها حذف النون." },
+    { q: "الفعل المضارع يبنى إذا اتصلت به نون النسوة.", type: 'radio', opts: ["صح", "خطأ"], ans: "صح", hint: "قاعدة البناء." },
+    { q: "الأداة 'حتى' تفيد الغاية وتنصب المضارع.", type: 'radio', opts: ["صح", "خطأ"], ans: "صح", hint: "مثل: حتى يرجعَ." },
+    { q: "حذف حرف العلة يكون في حالة جزم المعتل الآخر.", type: 'radio', opts: ["صح", "خطأ"], ans: "صح", hint: "مثل: لم يدعُ." },
+    { q: "لام التعليل تجزم الفعل المضارع.", type: 'radio', opts: ["صح", "خطأ"], ans: "خطأ", hint: "لام التعليل تنصب." },
+    { q: "الضمة تُقدر على الألف للتعذر.", type: 'radio', opts: ["صح", "خطأ"], ans: "صح", hint: "الألف دائماً للتعذر." },
+    { q: "ثبوت النون هي علامة رفع فرعية للأفعال الخمسة.", type: 'radio', opts: ["صح", "خطأ"], ans: "صح", hint: "قاعدة الأفعال الخمسة." },
+
+    // قسم 2: إعراب (مختلف)
+    { q: "إعراب (يرجعوا) في: لن يرجعوا اليوم.", type: 'radio', opts: ["منصوب بالفتحة", "منصوب بحذف النون", "مجزوم بالسكون", "مرفوع بالنون"], ans: "منصوب بحذف النون", hint: "سبق بـ لن." },
+    { q: "إعراب (تدعو) في: أنت تدعو للخير.", type: 'radio', opts: ["مرفوع بضمة ظاهرة", "مجزوم بالسكون", "مرفوع بضمة مقدرة", "منصوب بالفتحة"], ans: "مرفوع بضمة مقدرة", hint: "منتهي بواو." },
+    { q: "إعراب (لا تهملْ) دروسك:", type: 'radio', opts: ["مرفوع بالضمة", "منصوب بالفتحة", "مجزوم بالسكون", "مبني"], ans: "مجزوم بالسكون", hint: "لا الناهية تجزم." },
+    { q: "إعراب (كي يحققَ) أهدافه:", type: 'radio', opts: ["منصوب بالفتحة", "مرفوع بالضمة", "مجزوم بالسكون", "مبني"], ans: "منصوب بالفتحة", hint: "سبق بـ كي." },
+    { q: "علامة جزم (لم يسعَ) هي:", type: 'radio', opts: ["حذف النون", "السكون", "حذف حرف العلة", "الفتحة"], ans: "حذف حرف العلة", hint: "أصله يسعى." },
+    { q: "إعراب (يكتبان) في: هما يكتبان الدرس.", type: 'radio', opts: ["مرفوع بالضمة", "منصوب بالنون", "مرفوع بثبوت النون", "مجزوم بالنون"], ans: "مرفوع بثبوت النون", hint: "أفعال خمسة." },
+    { q: "إعراب (لتعملي) بجد يا فاطمة:", type: 'radio', opts: ["مرفوع بالضمة", "منصوب بالفتحة", "مجزوم بحذف النون", "مبني"], ans: "مجزوم بحذف النون", hint: "لام الأمر + ياء المخاطبة." },
+
+    // قسم 3: اختيارات عامة
+    { q: "أداة تجزم الفعل المضارع وتفيد نفي الماضي:", type: 'radio', opts: ["لن", "حتى", "لم", "أن"], ans: "لم", hint: "لم يذهب (نفت الذهاب في الماضي)." },
+    { q: "علامة نصب الفعل (يعملون) إذا سبقته (أن):", type: 'radio', opts: ["الفتحة", "حذف النون", "السكون", "ثبوت النون"], ans: "حذف النون", hint: "الأفعال الخمسة تنصب بحذف النون." },
+    { q: "يرفع المضارع بضمة مقدرة للتعذر إذا انتهى بـ:", type: 'radio', opts: ["الواو", "الياء", "الألف", "النون"], ans: "الألف", hint: "التعذر للألف فقط." },
+    { q: "علامة رفع الفعل (يصلي) هي الضمة الـ:", type: 'radio', opts: ["الظاهرة", "المقدرة للثقل", "المقدرة للتعذر", "المحذوفة"], ans: "المقدرة للثقل", hint: "ينتهي بياء." },
+    { q: "يجزم الفعل المضارع إذا سبق بـ:", type: 'radio', opts: ["كي", "لن", "لا الناهية", "أن"], ans: "لا الناهية", hint: "تفيد الطلب." },
+    { q: "علامة جزم (لا تدعُ) مع غير الله هي:", type: 'radio', opts: ["السكون", "الضمة", "حذف حرف العلة", "حذف النون"], ans: "حذف حرف العلة", hint: "أصله تدعو." },
+    { q: "علامة رفع الأفعال الخمسة هي:", type: 'radio', opts: ["الواو", "ثبوت النون", "الضمة", "الألف"], ans: "ثبوت النون", hint: "مثل: يذاكرون." },
+
+    // قسم 4: إكمال فراغات
+    { q: "يُجزم الفعل المضارع المعتل الآخر وعلامة جزمه حذف _______.", type: 'text', ans: "حرف العلة", hint: "مثل: لم يرمِ." },
+    { q: "الأدوات (لم، لا الناهية، لام الأمر) تسمى أدوات _______.", type: 'text', ans: "جزم", hint: "تدخل على المضارع وتغير حركته." },
+    { q: "تُقدر الحركة للثقل إذا كان الفعل ينتهي بـ الياء أو _______.", type: 'text', ans: "الواو", hint: "مثل: ينمو." },
+    { q: "المسلمون لن _______ (يترك) الصلاة. (أكمل الفعل منصوباً)", type: 'text', ans: "يتركوا", hint: "احذف النون." },
+    { q: "لام _______ هي التي تجزم المضارع وتفيد الطلب.", type: 'text', ans: "الأمر", hint: "لـتكتب درسك." },
+    { q: "علامة نصب (لن يخشى) هي فتحة _______.", type: 'text', ans: "مقدرة", hint: "لأنه ينتهي بالألف." },
+    { q: "يرفع المضارع إذا تجرد من الناصب و _______.", type: 'text', ans: "الجازم", hint: "أي لم يسبقه شيء." },
+
+    // قسم 5: استخراج
+    { q: "استخرج الفعل المضارع من: (ليقلْ خيراً أو ليصمت)", type: 'text', ans: "يقل", hint: "بعد لام الأمر." },
+    { q: "ما حالة الفعل (يقلْ) في الجملة السابقة؟", type: 'text', ans: "مجزوم", hint: "بسبب لام الأمر." },
+    { q: "استخرج الفعل المنصوب من: (لن تنالوا البر حتى تنفقوا)", type: 'text', ans: "تنالوا", hint: "بعد لن." },
+    { q: "استخرج الفعل المرفوع من: (الله يعلمُ ما تبدون)", type: 'text', ans: "يعلم", hint: "فعل لم يسبقه ناصب." },
+    { q: "استخرج الفعل المجزوم من: (فلا تدعُ مع الله إلهاً آخر)", type: 'text', ans: "تدع", hint: "بعد لا الناهية." },
+    { q: "ما علامة جزم الفعل (لا تمشِ) في الأرض مرحاً؟", type: 'text', ans: "حذف حرف العلة", hint: "أصله تمشي." },
+    { q: "استخرج الأداة الناصبة من: (فرددناه إلى أمه كي تقر عينها)", type: 'text', ans: "كي", hint: "حرف تعليل ونصب." },
+
+    // قسم 6: تمثيل (مختلف)
+    { q: "مثل لـ: مضارع مرفوع بضمة ظاهرة", type: 'text', ans: "يشرح", hint: "أي فعل صحيح الآخر." },
+    { q: "مثل لـ: مضارع منصوب بـ (لن)", type: 'text', ans: "لن ينجح", hint: "لن + فعل بفتحة." },
+    { q: "مثل لـ: مضارع مجزوم بـ (لم)", type: 'text', ans: "لم ينم", hint: "لم + فعل بالسكون." },
+    { q: "مثل لـ: مضارع من الأفعال الخمسة مرفوع", type: 'text', ans: "يلعبون", hint: "فعل ينتهي بـ ون." },
+    { q: "مثل لـ: مضارع منصوب بـ (حتى)", type: 'text', ans: "حتى يذاكر", hint: "حتى + فعل بفتحة." },
+    { q: "مثل لـ: مضارع مجزوم بحذف حرف العلة", type: 'text', ans: "لم يسع", hint: "فعل كان ينتهي بألف أو واو أو ياء." },
+    { q: "مثل لـ: فعل مضارع اتصلت به نون النسوة", type: 'text', ans: "يكتبن", hint: "فعل + ن." }
+];
+
+let timer;
+
+function startExam() {
+    const name = document.getElementById('stdName').value;
+    const cls = document.getElementById('stdClass').value;
+    if(!name || !cls) return Swal.fire('تنبيه','أكمل بياناتك أولاً','warning');
+    generateSections();
+    document.getElementById('step0').style.display = 'none';
+    document.getElementById('step1').classList.add('active');
+    updateProgress(1);
+    startTimer(2700);
+}
+
+function generateSections() {
+    const cont = document.getElementById('quizContent');
+    for (let s = 0; s < 6; s++) {
+        const div = document.createElement('div');
+        div.className = 'card'; div.id = `step${s+1}`;
+        div.innerHTML = `<h2 style="text-align:center; color:var(--primary);">القسم ${s+1} من 6</h2>`;
+        for (let q = 0; q < 7; q++) {
+            const idx = (s * 7) + q;
+            const item = examData[idx];
+            let qHtml = `<div class="q-box"><button type="button" class="hint-btn" onclick="Swal.fire('تلميحة','${item.hint}','info')">؟</button>
+                         <span style="font-weight:bold">س${idx+1}: ${item.q}</span>`;
+            if(item.type === 'radio') {
+                qHtml += `<div class="options-grid">`;
+                item.opts.forEach(o => qHtml += `<label class="opt-label"><input type="radio" name="q${idx}" value="${o}"> ${o}</label>`);
+                qHtml += `</div>`;
+            } else { qHtml += `<input type="text" id="ans${idx}" placeholder="اكتب الإجابة هنا...">`; }
+            qHtml += `</div>`;
+            div.innerHTML += qHtml;
+        }
+        const isLast = (s === 5);
+        div.innerHTML += `<div class="nav-controls">
+            ${isLast ? `<button type="button" class="btn btn-finish" onclick="processResults()">إنهاء وتصحيح النموذج (2)</button>` : 
+            `<button type="button" class="btn btn-next" onclick="nextSection(${s+1})">القسم التالي ⬅️</button>`}
+        </div>`;
+        cont.appendChild(div);
+    }
+}
+
+function nextSection(current) {
+    let unAnsweredInCurrent = [];
+    for(let q = 0; q < 7; q++) {
+        const idx = ((current-1) * 7) + q;
+        if(examData[idx].type === 'radio') { 
+            if(!document.querySelector(`input[name="q${idx}"]:checked`)) unAnsweredInCurrent.push(idx+1); 
+        } else { 
+            if(!document.getElementById(`ans${idx}`).value.trim()) unAnsweredInCurrent.push(idx+1); 
+        }
+    }
+    if(unAnsweredInCurrent.length > 0) { 
+        Swal.fire('تنبيه','يرجى الإجابة على جميع أسئلة هذا القسم أولاً. الأسئلة المفقودة: ' + unAnsweredInCurrent.join(', '),'error'); 
+        return; 
+    }
+    document.getElementById(`step${current}`).classList.remove('active');
+    document.getElementById(`step${current+1}`).classList.add('active');
+    updateProgress(current+1); window.scrollTo(0,0);
+}
+
+function updateProgress(step) { document.getElementById('progress-fill').style.width = (step / 6) * 100 + "%"; }
+
+function startTimer(sec) {
+    timer = setInterval(() => {
+        let m = Math.floor(sec/60), s = sec%60;
+        document.getElementById('clock').innerText = `${m}:${s<10?'0'+s:s}`;
+        if(sec-- <= 0) { clearInterval(timer); processResults(); }
+    }, 1000);
+}
+
+function smartCheck(u, a) {
+    if(!u) return false;
+    const clean = (s) => s.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/\s+/g, '').trim();
+    return clean(u).includes(clean(a)) || clean(u) === clean(a);
+}
+
+function processResults() {
+    let allUnanswered = [];
+    examData.forEach((item, i) => {
+        if(item.type === 'radio') {
+            if(!document.querySelector(`input[name="q${i}"]:checked`)) allUnanswered.push(i+1);
+        } else {
+            if(!document.getElementById(`ans${i}`).value.trim()) allUnanswered.push(i+1);
+        }
+    });
+
+    if(allUnanswered.length > 0) {
+        Swal.fire({
+            title: 'هناك أسئلة لم تجب عليها!',
+            text: 'يجب إكمال جميع الأسئلة للإرسال. تأكد من الأسئلة رقم: ' + allUnanswered.join(', '),
+            icon: 'warning',
+            confirmButtonText: 'حسناً، سأكملها'
+        });
+        return;
+    }
+
+    let score = 0;
+    const tbody = document.querySelector('#summaryTable tbody');
+    tbody.innerHTML = '';
+
+    examData.forEach((item, i) => {
+        let uVal = (item.type === 'radio') ? document.querySelector(`input[name="q${i}"]:checked`).value : document.getElementById(`ans${i}`).value;
+        let isCorrect = smartCheck(uVal, item.ans);
+        if(isCorrect) score++;
+        tbody.innerHTML += `<tr><td>${i+1}</td><td>${item.q}</td><td style="color:${isCorrect?'#166534':'#991b1b'}">${uVal}</td><td>${item.ans}</td><td><span class="status-badge ${isCorrect?'correct':'wrong'}">${isCorrect?'صحيح':'خطأ'}</span></td></tr>`;
+    });
+
+    localStorage.setItem('alfaifi_quiz_lock', 'true');
+    clearInterval(timer);
+    document.getElementById('quizForm').style.display = 'none';
+    document.getElementById('timer-bar').style.display = 'none';
+    document.getElementById('resultCard').classList.add('active');
+    document.getElementById('scoreBox').innerText = `${score} / 42`;
+    document.getElementById('studentInfo').innerText = `الطالب: ${document.getElementById('stdName').value} | الصف: ${document.getElementById('stdClass').value}`;
+    Swal.fire('تم الانتهاء!','تم تصحيح النموذج (2) وقفل الجهاز بنجاح.','success');
+}
+</script>
+
+<footer style="text-align:center; padding:20px; font-size:12px; color:#94a3b8;">
+    جميع الحقوق محفوظة للأستاذ عبدالعزيز الفيفي © 2026 - النموذج 2
+</footer>
+</body>
+</html>
+
